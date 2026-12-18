@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>API 테스트</title>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 40px auto; }
+    textarea { width: 100%; height: 60px; }
+    button { margin: 8px 0; padding: 6px 12px; }
+    pre { background: #f4f4f4; padding: 12px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>API 테스트</h1>
+
+  <button id="get">GET /api</button>
+
+  <p>
+    <label for="body">POST·PUT·PATCH·DELETE로 보낼 내용</label>
+    <textarea id="body">안녕하세요</textarea>
+    <button id="post">POST /api</button>
+  </p>
+
+  <p>
+    <label for="id">주소에 넣을 id</label>
+    <input id="id" value="1">
+    <button id="get-id">GET /api/path/{id}</button>
+    <button id="put">PUT /api/path/{id}</button>
+    <button id="patch">PATCH /api/path/{id}</button>
+    <button id="delete">DELETE /api/path/{id}</button>
+  </p>
+
+  <pre id="result" aria-live="polite">버튼을 누르면 결과가 여기에 나옵니다.</pre>
+
+  <script>
+    async function call(method, body, path = '/api') {
+      const res = await fetch(path, {
+        method,
+        headers: body === undefined ? {} : { 'Content-Type': 'text/plain; charset=UTF-8' },
+        body
+      });
+      document.getElementById('result').textContent =
+        `${method} ${path} → ${res.status}\n\n${await res.text()}`;
+    }
+
+    const bodyText = () => document.getElementById('body').value;
+
+    document.getElementById('get').onclick = () => call('GET');
+    document.getElementById('post').onclick = () => call('POST', bodyText());
+    const idPath = () => '/api/path/' + encodeURIComponent(document.getElementById('id').value);
+    document.getElementById('get-id').onclick = () => call('GET', undefined, idPath());
+    for (const method of ['PUT', 'PATCH', 'DELETE']) {
+      document.getElementById(method.toLowerCase()).onclick = () => call(method, bodyText(), idPath());
+    }
+  </script>
+</body>
+</html>
